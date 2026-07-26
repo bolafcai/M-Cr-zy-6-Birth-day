@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+<meta name="description" content="A cinematic interactive birthday gift.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&family=Great+Vibes&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="hearts-field" id="heartsField" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div id="fade-curtain" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div id="cursor-glow" aria-hidden="true"></div>
+
+<svg width="0" height="0">
+  <defs>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe6ad"/>
+      <stop offset="100%" stop-color="#f3c66b"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div id="page-label" aria-hidden="true"><span class="dot"></span><span class="name" id="pageLabelText"></span></div>
+<nav id="progress-dots" aria-label="Section navigation"></nav>
+
+<div id="app">
+
+  <!-- ================= INTRO SCREEN ================= -->
+  <section id="screen-intro" class="screen" aria-label="Introduction">
+    <p class="eyebrow fade-line" style="animation-delay:.2s">A gift, just for you</p>
+    <p class="intro-msg fade-line" id="intro-line1" style="animation-delay:.5s">For Someone Truly Special&hellip;</p>
+    <p class="intro-msg fade-line" id="intro-line2" style="animation-delay:.5s; display:none;">This gift was made with love <span aria-hidden="true">&#10084;&#65039;</span></p>
+    <div class="intro-btn-wrap" id="intro-btn-wrap" style="display:none;">
+      <button class="glow-btn fade-line" id="btn-open-surprise" style="animation-delay:.1s">
+        <span aria-hidden="true">&#127873;</span>&nbsp; Open Your Surprise
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= LOADING SCREEN ================= -->
+  <section id="screen-loading" class="screen active" aria-label="Loading">
+    <p class="loader-title">Preparing Something Special&hellip;</p>
+    <div class="loader-ring-wrap">
+      <svg viewBox="0 0 150 150">
+        <circle class="loader-ring-bg" cx="75" cy="75" r="68"></circle>
+        <circle class="loader-ring-fg" id="loaderRing" cx="75" cy="75" r="68" stroke-dasharray="427" stroke-dashoffset="427"></circle>
+      </svg>
+      <div class="loader-pct" id="loaderPct">0%</div>
+    </div>
+    <button class="glow-btn" id="loading-continue">Continue &rarr;</button>
+  </section>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main id="main-content">
+
+    <!-- HERO -->
+    <section class="panel" id="hero">
+      <div class="hero-portrait-wrap" id="heroPortrait">
+        <div class="ring-outer"></div>
+        <div class="ring-inner">
+          <img id="heroImg" class="portrait-img" alt="A portrait of her" loading="eager"
+               onerror="this.style.display='none'; document.getElementById('heroFallback').style.display='flex';">
+          <div class="portrait-placeholder" id="heroFallback">
+            Her Photo Here
+            <small>place your photo at images/hero.jpg</small>
+          </div>
+          <div class="shine"></div>
+        </div>
+        <div class="mini-hearts" aria-hidden="true"><i>&#10084;</i><i>&#10084;</i><i>&#10084;</i><i>&#10084;</i></div>
+      </div>
+
+      <div id="heroTextGroup" style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+        <p class="hero-eyebrow reveal" id="heroLine1">&#10024; Happy Birthday &#10024;</p>
+        <h3 class="hero-name reveal" id="heroLine2">M Cräzy 6 👼</h3>
+        <p class="hero-tagline reveal" id="heroLine3">"You make the world brighter just by being in it."</p>
+        <div class="hero-continue reveal" id="heroBtnWrap">
+          <button class="glow-btn" data-scroll-next>&#10024; Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AGE / BIRTH DATE REVEAL -->
+    <section class="panel" id="agepage" data-page-name="21 Years Of You">
+      <h2 class="section-title reveal">&#127874; Another Beautiful Year</h2>
+      <p class="section-sub reveal">Every day since has been one worth celebrating.</p>
+      <div class="age-card reveal">
+        <div class="age-dates">
+          <div class="date-block">
+            <span class="date-label">Born</span>
+            <span class="date-value" id="birthDateVal"></span>
+          </div>
+          <span class="age-arrow" aria-hidden="true">&#10230;</span>
+          <div class="date-block">
+            <span class="date-label">Today</span>
+            <span class="date-value" id="todayDateVal"></span>
+          </div>
+        </div>
+        <div class="age-divider-line"></div>
+        <div class="age-count">
+          <span class="age-number" id="ageNumber">0</span>
+          <span class="age-suffix">years of being wonderful</span>
+        </div>
+      </div>
+      <div class="nav-row" style="margin-top:44px;">
+        <button class="back-btn" data-scroll-prev aria-label="Back">&#8592; Back</button>
+        <button class="glow-btn" data-scroll-next>&#10024; Continue</button>
+      </div>
+    </section>
+
+    <!-- RIDDLE 1 -->
+    <section class="panel riddle-panel" id="riddle1" data-page-name="A Clue">
+      <span class="riddle-lock" aria-hidden="true">&#128274;</span>
+      <h2 class="section-title reveal">A Little Riddle</h2>
+      <p class="section-sub reveal" id="riddle1-question"></p>
+      <form class="riddle-form reveal" id="riddle1-form" autocomplete="off">
+        <input type="text" id="riddle1-input" placeholder="Type the secret word…" aria-label="Answer">
+        <button class="glow-btn" type="submit">Unlock &#10024;</button>
+      </form>
+      <p class="riddle-feedback" id="riddle1-feedback">&nbsp;</p>
+      <div style="margin-top:16px;">
+        <button class="back-btn" data-scroll-prev aria-label="Back">&#8592; Back</button>
+      </div>
+    </section>
+
+    <!-- MEMORIES -->
+    <section class="panel" id="memories" data-page-name="Memories">
+      <h2 class="section-title" id="memoriesTitle">
+        <span class="reveal">&#128248;</span> <span class="reveal">Our</span> <span class="reveal">Beautiful</span> <span class="reveal">Memories</span>
+      </h2>
+      <p class="section-sub reveal">A few moments worth keeping forever &mdash; tap any photo to look closer.</p>
+      <div class="gallery" id="gallery"></div>
+      <div class="nav-row" style="margin-top:56px;">
+        <button class="back-btn" data-scroll-prev aria-label="Back">&#8592; Back</button>
+        <button class="glow-btn" data-scroll-next>&#10024; Continue</button>
+      </div>
+    </section>
+
+    <!-- REASONS -->
+    <section class="panel" id="reasons" data-page-name="Reasons">
+      <h2 class="section-title reveal">&#10084;&#65039; Reasons You're So Special</h2>
+      <p class="section-sub reveal">Tap a heart to open it.</p>
+      <div class="reasons-grid" id="reasonsGrid"></div>
+      <div class="nav-row" style="margin-top:56px;">
+        <button class="back-btn" data-scroll-prev aria-label="Back">&#8592; Back</button>
+        <button class="glow-btn" data-scroll-next>&#10024; Continue</button>
+      </div>
+    </section>
+
+    <!-- RIDDLE 2 -->
+    <section class="panel riddle-panel" id="riddle2" data-page-name="One More Clue">
+      <span class="riddle-lock" aria-hidden="true">&#128274;</span>
+      <h2 class="section-title reveal">One More Secret</h2>
+      <p class="section-sub reveal" id="riddle2-question"></p>
+      <form class="riddle-form reveal" id="riddle2-form" autocomplete="off">
+        <input type="text" id="riddle2-input" placeholder="Type the secret word…" aria-label="Answer">
+        <button class="glow-btn" type="submit">Unlock &#10024;</button>
+      </form>
+      <p class="riddle-feedback" id="riddle2-feedback">&nbsp;</p>
+      <div style="margin-top:16px;">
+        <button class="back-btn" data-scroll-prev aria-label="Back">&#8592; Back</button>
+      </div>
+    </section>
+
+    <!-- LETTER -->
+    <section class="panel" id="letter" data-page-name="The Letter">
+      <h2 class="section-title reveal">&#128140; A Letter For You</h2>
+      <div class="letter-card reveal">
+        <span class="letter-deco d1" aria-hidden="true">&#127800;</span>
+        <span class="letter-deco d2" aria-hidden="true">&#10024;</span>
+        <p class="letter-greeting" id="letterGreeting"></p>
+        <p id="letter-text"></p>
+      </div>
+      <div class="nav-row" style="margin-top:44px;">
+        <button class="back-btn" data-scroll-prev aria-label="Back">&#8592; Back</button>
+        <button class="glow-btn" data-scroll-next>&#10024; Continue</button>
+      </div>
+    </section>
+
+    <!-- GIFT CHOICE -->
+    <section class="panel" id="giftpage" data-page-name="Choose Your Gift">
+      <h2 class="section-title reveal">&#127873; Choose Your Gift</h2>
+      <p class="section-sub reveal">Pick the one that calls to you...</p>
+      <div class="gift-grid" id="giftGrid"></div>
+      <p class="gift-message" id="giftMessage">&nbsp;</p>
+      <div class="nav-row" style="margin-top:40px;">
+        <button class="back-btn" data-scroll-prev aria-label="Back">&#8592; Back</button>
+        <button class="glow-btn" data-scroll-next>&#10024; Continue</button>
+      </div>
+    </section>
+
+    <!-- FINAL -->
+    <section class="panel" id="final" data-page-name="Celebration">
+      <div class="final-lines" id="finalLines"></div>
+      <div class="replay-wrap">
+        <button class="glow-btn" id="btn-replay">&#10024; Replay The Journey</button>
+      </div>
+      <div style="margin-top:18px;">
+        <button class="back-btn" data-scroll-prev aria-label="Back">&#8592; Back</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MUSIC PLAYER -->
+<div id="music-player" role="region" aria-label="Music player">
+  <div class="vinyl" id="vinyl" aria-hidden="true"></div>
+  <button id="play-toggle" aria-label="Play music">
+    <svg id="playIcon" width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M0 0L12 7L0 14V0Z"/></svg>
+    <svg id="pauseIcon" width="12" height="14" viewBox="0 0 12 14" fill="currentColor" style="display:none;"><rect width="4" height="14"/><rect x="8" width="4" height="14"/></svg>
+  </button>
+  <div class="music-meta">
+    <span class="song-name" id="songName">Our Song</span>
+    <span class="song-artist">tap play to begin</span>
+  </div>
+  <input type="range" id="music-progress" min="0" max="100" value="0" aria-label="Song progress">
+  <input type="range" id="music-volume" min="0" max="100" value="70" aria-label="Volume">
+  <audio id="bg-audio" loop preload="none">
+    <!-- Replace with your own file, e.g. <source src="music/song.mp3" type="audio/mpeg"> -->
+  </audio>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lightbox-inner">
+    <button class="lightbox-close" id="lbClose" aria-label="Close">&#10005;</button>
+    <button class="lightbox-nav prev" id="lbPrev" aria-label="Previous photo">&#8249;</button>
+    <button class="lightbox-nav next" id="lbNext" aria-label="Next photo">&#8250;</button>
+<div class="frame">
+    <img id="lbImage" src="" alt="Memory">
+    <span id="lbImgLabel" style="display:none;"></span>
+</div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
